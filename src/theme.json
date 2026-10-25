@@ -59,8 +59,8 @@
 			"minHeight": true
 		},
 		"layout": {
-			"contentSize": "645px",
-			"wideSize": "1340px"
+			"contentSize": "680px",
+			"wideSize": "1280px"
 		},
 		"position": {
 			"sticky": true
@@ -791,6 +791,11 @@
 			"name": "page-no-title",
 			"postTypes": ["page"],
 			"title": "Page No Title"
+		},
+		{
+			"name": "page-with-sidebar",
+			"postTypes": ["page"],
+			"title": "Page with Sidebar"
 		},
 		{
 			"name": "home",

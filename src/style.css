@@ -4,15 +4,74 @@ Theme URI: https://polente.de/
 Author: Holger Hellinger
 Author URI: https://www.holger-hellinger.de/
 Description: A plain, fast, and accessible block theme for polente.de.
-Version: 1.5.2
+Version: 1.6.0
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: polentede
-Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu, editor-style, featured-images, full-site-editing, one-column, responsive-layout, rtl-language-support, sticky-post, threaded-comments, translation-ready, wide-blocks
+Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu, editor-style, featured-images, full-site-editing, one-column, two-columns, right-sidebar, responsive-layout, rtl-language-support, sticky-post, threaded-comments, translation-ready, wide-blocks
 */
+
+/* Two-column layout: stack below 960px so the sidebar never gets cramped on tablets. */
+.wp-block-columns.polentede-two-column {
+	gap: var(--wp--preset--spacing--60);
+	align-items: flex-start;
+}
+
+@media (min-width: 960px) {
+	.wp-block-columns.polentede-two-column > .wp-block-column:last-child {
+		border-inline-start: 1px solid var(--wp--preset--color--accent-6);
+		padding-inline-start: var(--wp--preset--spacing--50);
+	}
+}
+
+@media (max-width: 959px) {
+	.wp-block-columns.polentede-two-column {
+		flex-direction: column;
+	}
+
+	.wp-block-columns.polentede-two-column > .wp-block-column {
+		flex-basis: 100% !important;
+		width: 100%;
+	}
+
+	.wp-block-columns.polentede-two-column > .wp-block-column:last-child {
+		border-top: 1px solid var(--wp--preset--color--accent-6);
+		padding-top: var(--wp--preset--spacing--50);
+	}
+}
+
+/* Sidebar typography and compact widget lists. */
+.polentede-sidebar {
+	font-size: var(--wp--preset--font-size--medium);
+}
+
+.polentede-sidebar .wp-block-search .wp-block-search__input {
+	padding-left: 1rem;
+	padding-right: 1rem;
+}
+
+.polentede-sidebar .wp-block-search .wp-block-search__button {
+	padding: 0.65rem 1rem;
+	margin-left: 0.5rem;
+}
+
+.polentede-sidebar .wp-block-latest-posts.wp-block-latest-posts__list li {
+	margin-bottom: 0.75rem;
+}
+
+.polentede-sidebar .wp-block-categories-list,
+.polentede-sidebar .polentede-blogroll ul {
+	list-style: none;
+	padding-left: 0;
+	margin: 0;
+}
+
+.polentede-sidebar .polentede-blogroll > li {
+	list-style: none;
+}
 
 /* Tag cloud: ensure each link is a large-enough touch target with adequate spacing. */
 .wp-block-tag-cloud {

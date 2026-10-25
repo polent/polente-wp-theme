@@ -10,8 +10,9 @@ This is a modern block theme developed for WordPress 7.0 and later (tested up to
 
 * Block theme compatible with the full-site editor.
 * Accessible and responsive design.
+* Responsive two-column layout on wider screens (`>= 960px`) pairing a readable 68% main column with a 32% right sidebar (Search, Recent Posts, Categories, Tag Cloud, and Blogroll), stacking cleanly below `960px`.
+* Single-column page templates (`Page`, `Page No Title`, `404`) plus an optional `Page with Sidebar` custom template.
 * No JavaScript, except one small inline script for the color mode toggle.
-* Basic templates for posts, pages, and archives.
 * Light and dark mode. Follows the OS setting, with a toggle in every header.
 
 ## Color Modes
