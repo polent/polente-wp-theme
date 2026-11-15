@@ -171,7 +171,7 @@ function polentede_meta_description() {
 		} else {
 			$description = sprintf(
 				/* translators: %s: archive title */
-				__( 'Articles filed under %s.', 'polentede' ),
+				__( 'Beiträge in %s.', 'polentede' ),
 				single_term_title( '', false )
 			);
 		}
@@ -183,7 +183,7 @@ function polentede_meta_description() {
 	} elseif ( is_search() ) {
 		$description = sprintf(
 			/* translators: %s: search query */
-			__( 'Search results for “%s”.', 'polentede' ),
+			__( 'Suchergebnisse für „%s“.', 'polentede' ),
 			get_search_query()
 		);
 	}
@@ -405,7 +405,7 @@ function polentede_add_aria_label( $block_content, $tag, $label, $extra = array(
 function polentede_navigation_aria_label( $block_content, $block ) {
 	$label = ! empty( $block['attrs']['ariaLabel'] )
 		? (string) $block['attrs']['ariaLabel']
-		: __( 'Site navigation', 'polentede' );
+		: __( 'Website-Navigation', 'polentede' );
 	return polentede_add_aria_label( $block_content, 'nav', $label );
 }
 add_filter( 'render_block_core/navigation', 'polentede_navigation_aria_label', 10, 2 );
@@ -414,7 +414,7 @@ add_filter( 'render_block_core/navigation', 'polentede_navigation_aria_label', 1
  * Provide an aria-label for the comments pagination region.
  */
 function polentede_comments_pagination_aria_label( $block_content ) {
-	return polentede_add_aria_label( $block_content, 'nav', __( 'Comments pagination', 'polentede' ) );
+	return polentede_add_aria_label( $block_content, 'nav', __( 'Kommentar-Seitennavigation', 'polentede' ) );
 }
 add_filter( 'render_block_core/comments-pagination', 'polentede_comments_pagination_aria_label' );
 
@@ -422,7 +422,7 @@ add_filter( 'render_block_core/comments-pagination', 'polentede_comments_paginat
  * Provide an aria-label for the query (post list) pagination region.
  */
 function polentede_query_pagination_aria_label( $block_content ) {
-	return polentede_add_aria_label( $block_content, 'nav', __( 'Posts pagination', 'polentede' ) );
+	return polentede_add_aria_label( $block_content, 'nav', __( 'Beitrags-Seitennavigation', 'polentede' ) );
 }
 add_filter( 'render_block_core/query-pagination', 'polentede_query_pagination_aria_label' );
 
@@ -450,7 +450,7 @@ function polentede_social_links_aria_label( $block_content ) {
 	return polentede_add_aria_label(
 		$block_content,
 		'ul',
-		__( 'Social media links', 'polentede' ),
+		__( 'Social-Media-Links', 'polentede' ),
 		array( 'role' => 'list' )
 	);
 }
@@ -460,7 +460,7 @@ add_filter( 'render_block_core/social-links', 'polentede_social_links_aria_label
  * Provide an aria-label for the WP 7.0 Breadcrumbs block landmark.
  */
 function polentede_breadcrumbs_aria_label( $block_content ) {
-	return polentede_add_aria_label( $block_content, 'nav', __( 'Breadcrumb', 'polentede' ) );
+	return polentede_add_aria_label( $block_content, 'nav', __( 'Brotkrümelnavigation', 'polentede' ) );
 }
 add_filter( 'render_block_core/breadcrumbs', 'polentede_breadcrumbs_aria_label' );
 
@@ -526,7 +526,7 @@ function polentede_breadcrumbs_items( $items ) {
 	$home = home_url( '/' );
 	foreach ( $items as &$item ) {
 		if ( ! empty( $item['url'] ) && untrailingslashit( $item['url'] ) === untrailingslashit( $home ) ) {
-			$item['label'] = __( 'Home', 'polentede' );
+			$item['label'] = __( 'Startseite', 'polentede' );
 		}
 	}
 	return $items;
