@@ -17,8 +17,8 @@ This is a modern block theme developed for WordPress 7.0 and later (tested up to
 
 ## Typography
 
-* Uses **Schibsted Grotesk** for headings and **Atkinson Hyperlegible** for body text, loaded from [Bunny Fonts](https://fonts.bunny.net/) (`fonts.bunny.net`).
-* Bunny Fonts is a third-party service, but it is GDPR-friendly (no tracking, no logging of personal data, and no cookies). System font presets (`System Sans`, `System Mono`) remain available in the Site Editor.
+* Uses **Schibsted Grotesk** for headings and **Atkinson Hyperlegible** for body text, self-hosted as WOFF2 files in `src/assets/fonts/` and registered via `theme.json`.
+* Zero third-party font requests or render-blocking font stylesheets. System font presets (`System Sans`, `System Mono`) remain available in the Site Editor.
 
 ## Color Modes
 

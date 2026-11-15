@@ -69,32 +69,8 @@ function polentede_enqueue_styles() {
 }
 add_action( 'wp_enqueue_scripts', 'polentede_enqueue_styles' );
 
-/**
- * Enqueue Bunny Fonts for both the front end and the block editor.
- */
-function polentede_enqueue_fonts() {
-	wp_enqueue_style(
-		'polentede-fonts',
-		'https://fonts.bunny.net/css?family=atkinson-hyperlegible:400,400i,700,700i|schibsted-grotesk:600,700&display=swap',
-		array(),
-		null
-	);
-}
-add_action( 'enqueue_block_assets', 'polentede_enqueue_fonts' );
-
-/**
- * Add preconnect hint for Bunny Fonts.
- */
-function polentede_font_resource_hints( $urls, $relation_type ) {
-	if ( 'preconnect' === $relation_type && wp_style_is( 'polentede-fonts', 'queue' ) ) {
-		$urls[] = array(
-			'href'        => 'https://fonts.bunny.net',
-			'crossorigin' => 'anonymous',
-		);
-	}
-	return $urls;
-}
-add_filter( 'wp_resource_hints', 'polentede_font_resource_hints', 10, 2 );
+// Fonts are self-hosted via theme.json (fontFace) so there is no render-blocking
+// external font stylesheet or third-party connection.
 
 /**
  * Light/dark mode switch.
@@ -460,7 +436,7 @@ function polentede_image_attributes( $attr ) {
 	if ( empty( $attr['decoding'] ) ) {
 		$attr['decoding'] = 'async';
 	}
-	if ( empty( $attr['loading'] ) ) {
+	if ( empty( $attr['loading'] ) && 'high' !== ( $attr['fetchpriority'] ?? '' ) ) {
 		$attr['loading'] = 'lazy';
 	}
 	return $attr;
@@ -601,6 +577,8 @@ function polentede_blogroll_shortcode( $atts ) {
 		'title_li'         => '',
 		'title_before'     => '<h3 class="wp-block-heading">',
 		'title_after'      => '</h3>',
+		'category_before'  => '<div id="%id" class="%class">',
+		'category_after'   => '</div>',
 		'class'            => 'polentede-blogroll',
 		'echo'             => 0,
 	);

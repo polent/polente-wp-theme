@@ -4,7 +4,7 @@ Theme URI: https://polente.de/
 Author: Holger Hellinger
 Author URI: https://www.holger-hellinger.de/
 Description: A plain, fast, and accessible block theme for polente.de.
-Version: 1.7.0
+Version: 1.7.1
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
@@ -67,10 +67,6 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 	list-style: none;
 	padding-left: 0;
 	margin: 0;
-}
-
-.polentede-sidebar .polentede-blogroll > li {
-	list-style: none;
 }
 
 /* Tag cloud: ensure each link is a large-enough touch target with adequate spacing. */

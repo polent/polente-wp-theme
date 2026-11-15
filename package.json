@@ -1,6 +1,6 @@
 {
   "name": "polente-de",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "A plain, fast, and accessible block theme for polente.de.",
   "main": "index.js",
   "scripts": {
