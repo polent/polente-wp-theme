@@ -15,6 +15,11 @@ This is a modern block theme developed for WordPress 7.0 and later (tested up to
 * No JavaScript, except one small inline script for the color mode toggle.
 * Light and dark mode. Follows the OS setting, with a toggle in every header.
 
+## Typography
+
+* Uses **Schibsted Grotesk** for headings and **Atkinson Hyperlegible** for body text, loaded from [Bunny Fonts](https://fonts.bunny.net/) (`fonts.bunny.net`).
+* Bunny Fonts is a third-party service, but it is GDPR-friendly (no tracking, no logging of personal data, and no cookies). System font presets (`System Sans`, `System Mono`) remain available in the Site Editor.
+
 ## Color Modes
 
 * The OS setting (`prefers-color-scheme`) is the default. This works without JavaScript.

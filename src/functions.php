@@ -52,7 +52,7 @@ add_action( 'init', 'polentede_register_block_patterns' );
  * Enqueue front-end styles with cache-busting.
  */
 function polentede_enqueue_styles() {
-	$theme_version = wp_get_theme()->get( 'Version' );
+	$theme_version = wp_get_theme( get_template() )->get( 'Version' );
 	wp_enqueue_style(
 		'polentede-style',
 		get_template_directory_uri() . '/style.min.css',
@@ -68,6 +68,33 @@ function polentede_enqueue_styles() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'polentede_enqueue_styles' );
+
+/**
+ * Enqueue Bunny Fonts for both the front end and the block editor.
+ */
+function polentede_enqueue_fonts() {
+	wp_enqueue_style(
+		'polentede-fonts',
+		'https://fonts.bunny.net/css?family=atkinson-hyperlegible:400,400i,700,700i|schibsted-grotesk:600,700&display=swap',
+		array(),
+		null
+	);
+}
+add_action( 'enqueue_block_assets', 'polentede_enqueue_fonts' );
+
+/**
+ * Add preconnect hint for Bunny Fonts.
+ */
+function polentede_font_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' === $relation_type && wp_style_is( 'polentede-fonts', 'queue' ) ) {
+		$urls[] = array(
+			'href'        => 'https://fonts.bunny.net',
+			'crossorigin' => 'anonymous',
+		);
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'polentede_font_resource_hints', 10, 2 );
 
 /**
  * Light/dark mode switch.
@@ -189,7 +216,7 @@ function polentede_meta_description() {
 		$description = get_bloginfo( 'description', 'display' );
 	}
 
-	$description = trim( preg_replace( '/\s+/u', ' ', $description ) );
+	$description = trim( (string) ( preg_replace( '/\s+/u', ' ', $description ) ?? '' ) );
 
 	if ( '' !== $description ) {
 		printf(
@@ -211,7 +238,7 @@ function polentede_social_meta() {
 	// Build the URL from the parsed request path, not the raw REQUEST_URI, so
 	// arbitrary query strings are not reflected into og:url.
 	global $wp;
-	$url       = is_singular() ? get_permalink() : home_url( user_trailingslashit( $wp->request ?? '' ) );
+	$url       = is_singular() ? get_permalink() : home_url( user_trailingslashit( $wp?->request ?? '' ) );
 
 	$description = '';
 	if ( is_singular() ) {
@@ -361,7 +388,13 @@ function polentede_extra_canonical() {
 	} elseif ( is_author() ) {
 		$url = get_author_posts_url( get_queried_object_id() );
 	} elseif ( is_post_type_archive() ) {
-		$url = get_post_type_archive_link( get_query_var( 'post_type' ) );
+		$post_type = get_query_var( 'post_type' );
+		if ( is_array( $post_type ) ) {
+			$post_type = reset( $post_type );
+		}
+		if ( is_string( $post_type ) && '' !== $post_type ) {
+			$url = get_post_type_archive_link( $post_type );
+		}
 	}
 
 	if ( $url && ! is_wp_error( $url ) ) {
@@ -496,12 +529,13 @@ function polentede_author_bio_content( $block_content, $block ) {
 		return '';
 	}
 	// Use a callback so "$1" or "\1" inside the bio is not read as a backreference.
-	return preg_replace_callback(
+	$updated = preg_replace_callback(
 		'/(<p\b[^>]*>)(.*?)(<\/p>)/is',
 		static fn( $m ) => $m[1] . esc_html( $bio ) . $m[3],
 		$block_content,
 		1
 	);
+	return is_string( $updated ) ? $updated : $block_content;
 }
 add_filter( 'render_block_core/paragraph', 'polentede_author_bio_content', 10, 2 );
 
