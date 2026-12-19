@@ -159,6 +159,104 @@ JS;
 add_action( 'wp_head', 'polentede_color_mode_script', 0 );
 
 /**
+ * Build the Agentic Resource Discovery (ARD) v0.9 manifest payload.
+ *
+ * @return array<string, mixed>
+ */
+function polentede_ard_manifest_data() {
+	$site_name = trim( wp_strip_all_tags( html_entity_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	if ( '' === $site_name ) {
+		$site_name = 'Website';
+	}
+
+	$home_url = home_url( '/' );
+	$raw_host = strtolower( (string) wp_parse_url( $home_url, PHP_URL_HOST ) );
+	$host     = preg_replace( '/[^a-z0-9.-]/', '', $raw_host );
+	if ( ! is_string( $host ) || '' === $host ) {
+		$host = 'localhost';
+	}
+
+	return array(
+		'specVersion' => '0.9',
+		'host'        => array(
+			'displayName'      => $site_name,
+			'identifier'       => $home_url,
+			'documentationUrl' => $home_url,
+		),
+		'entries'     => array(
+			array(
+				'identifier'            => sprintf( 'urn:air:%s:rest-api', $host ),
+				'displayName'           => sprintf( '%s WordPress REST API', $site_name ),
+				'type'                  => 'application/json',
+				'url'                   => rest_url(),
+				'description'           => 'Read-only WordPress REST API exposing posts, pages, categories, and tags.',
+				'representativeQueries' => array(
+					sprintf( 'List recent blog posts on %s', $host ),
+					sprintf( 'Fetch categories and tags from %s', $site_name ),
+					'Search articles via the WordPress REST API',
+				),
+			),
+			array(
+				'identifier'            => sprintf( 'urn:air:%s:rss-feed', $host ),
+				'displayName'           => sprintf( '%s RSS Feed', $site_name ),
+				'type'                  => 'application/rss+xml',
+				'url'                   => get_bloginfo( 'rss2_url' ),
+				'description'           => 'RSS 2.0 syndication feed of the latest published articles.',
+				'representativeQueries' => array(
+					sprintf( 'Get the latest articles from %s RSS feed', $host ),
+					sprintf( 'Subscribe to new posts on %s', $site_name ),
+				),
+			),
+		),
+	);
+}
+
+/**
+ * Serve the ARD manifest directly at /.well-known/ai-catalog.json and /.well-known/ard.json
+ * before WordPress runs the main query and renders a 404 HTML page.
+ */
+function polentede_serve_ard_manifest() {
+	if ( empty( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
+		return;
+	}
+
+	$method = strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) );
+	if ( 'GET' !== $method && 'HEAD' !== $method ) {
+		return;
+	}
+
+	$request_path = (string) wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH );
+	$catalog_path = (string) wp_parse_url( home_url( '/.well-known/ai-catalog.json' ), PHP_URL_PATH );
+	$ard_path     = (string) wp_parse_url( home_url( '/.well-known/ard.json' ), PHP_URL_PATH );
+
+	if ( $request_path !== $catalog_path && $request_path !== $ard_path ) {
+		return;
+	}
+
+	status_header( 200 );
+	header( 'Content-Type: application/ai-catalog+json; charset=utf-8' );
+	header( 'Cache-Control: public, max-age=3600' );
+	header( 'X-Content-Type-Options: nosniff' );
+
+	if ( 'GET' === $method ) {
+		echo wp_json_encode( polentede_ard_manifest_data(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+	}
+	exit;
+}
+add_action( 'init', 'polentede_serve_ard_manifest', 1 );
+
+/**
+ * Advertise the ARD AI Catalog endpoint in the document head.
+ */
+function polentede_ard_link_tag() {
+	printf(
+		'<link rel="ai-catalog" type="application/ai-catalog+json" href="%s">' . "\n",
+		esc_url( home_url( '/.well-known/ai-catalog.json' ) )
+	);
+}
+add_action( 'wp_head', 'polentede_ard_link_tag', 2 );
+
+/**
  * Enqueue editor styles so the block editor matches the front end.
  */
 function polentede_editor_assets() {
@@ -725,11 +823,15 @@ add_filter( 'block_core_breadcrumbs_items', 'polentede_breadcrumbs_items' );
  * water-fill wave effects can animate cleanly inside it.
  */
 function polentede_comment_submit_button( $submit_button, $args ) {
+	$class_submit = trim( (string) ( $args['class_submit'] ?? 'submit' ) );
+	if ( ! str_contains( ' ' . $class_submit . ' ', ' wp-element-button ' ) ) {
+		$class_submit = trim( $class_submit . ' wp-element-button' );
+	}
 	return sprintf(
 		'<button name="%1$s" type="submit" id="%2$s" class="%3$s">%4$s</button>',
 		esc_attr( (string) ( $args['name_submit'] ?? 'submit' ) ),
 		esc_attr( (string) ( $args['id_submit'] ?? 'submit' ) ),
-		esc_attr( (string) ( $args['class_submit'] ?? 'submit wp-element-button' ) ),
+		esc_attr( $class_submit ),
 		esc_html( (string) ( $args['label_submit'] ?? __( 'Kommentar senden', 'polentede' ) ) )
 	);
 }

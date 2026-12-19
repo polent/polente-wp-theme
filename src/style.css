@@ -46,6 +46,10 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 	--polentede-mark-fg: #16182C;
 }
 
+.wp-site-blocks {
+	overflow-x: clip;
+}
+
 /* ==========================================================================
    Signature Water-in-Button Dual-Layer Wave Hover Effect
    ========================================================================== */
@@ -54,11 +58,13 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 .wp-block-read-more,
 .wp-block-search .wp-block-search__button,
 .wp-block-post-comments-form button.wp-element-button,
+.wp-block-post-comments-form button[type="submit"],
 .wp-block-query-pagination-next,
 .wp-block-query-pagination-previous,
 .wp-block-navigation__responsive-container-open,
 .polentede-water-btn,
 .polentede-theme-toggle:not([hidden]) {
+	box-sizing: border-box;
 	position: relative;
 	overflow: hidden;
 	isolation: isolate;
@@ -80,6 +86,7 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 .wp-block-read-more::before,
 .wp-block-search .wp-block-search__button::before,
 .wp-block-post-comments-form button.wp-element-button::before,
+.wp-block-post-comments-form button[type="submit"]::before,
 .wp-block-query-pagination-next::before,
 .wp-block-query-pagination-previous::before,
 .wp-block-navigation__responsive-container-open::before,
@@ -108,6 +115,7 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 .wp-block-read-more::after,
 .wp-block-search .wp-block-search__button::after,
 .wp-block-post-comments-form button.wp-element-button::after,
+.wp-block-post-comments-form button[type="submit"]::after,
 .wp-block-query-pagination-next::after,
 .wp-block-query-pagination-previous::after,
 .wp-block-navigation__responsive-container-open::after,
@@ -135,6 +143,7 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 /* Primary Water Buttons (Gallery Slate -> Editorial Crimson Wave) */
 .wp-block-button:not(.is-style-outline) .wp-block-button__link,
 .wp-block-post-comments-form button.wp-element-button,
+.wp-block-post-comments-form button[type="submit"],
 .wp-block-search .wp-block-search__button,
 .polentede-post-list > li:first-child .wp-block-read-more,
 .wp-block-query-pagination-next,
@@ -153,6 +162,7 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 
 .wp-block-button:not(.is-style-outline) .wp-block-button__link::before,
 .wp-block-post-comments-form button.wp-element-button::before,
+.wp-block-post-comments-form button[type="submit"]::before,
 .wp-block-search .wp-block-search__button::before,
 .polentede-post-list > li:first-child .wp-block-read-more::before,
 .wp-block-query-pagination-next::before,
@@ -164,6 +174,7 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 
 .wp-block-button:not(.is-style-outline) .wp-block-button__link::after,
 .wp-block-post-comments-form button.wp-element-button::after,
+.wp-block-post-comments-form button[type="submit"]::after,
 .wp-block-search .wp-block-search__button::after,
 .polentede-post-list > li:first-child .wp-block-read-more::after,
 .wp-block-query-pagination-next::after,
@@ -177,6 +188,8 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 .wp-block-button:not(.is-style-outline) .wp-block-button__link:focus-visible,
 .wp-block-post-comments-form button.wp-element-button:hover,
 .wp-block-post-comments-form button.wp-element-button:focus-visible,
+.wp-block-post-comments-form button[type="submit"]:hover,
+.wp-block-post-comments-form button[type="submit"]:focus-visible,
 .wp-block-search .wp-block-search__button:hover,
 .wp-block-search .wp-block-search__button:focus-visible,
 .polentede-post-list > li:first-child .wp-block-read-more:hover,
@@ -244,6 +257,8 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 .wp-block-search .wp-block-search__button:focus-visible::before,
 .wp-block-post-comments-form button.wp-element-button:hover::before,
 .wp-block-post-comments-form button.wp-element-button:focus-visible::before,
+.wp-block-post-comments-form button[type="submit"]:hover::before,
+.wp-block-post-comments-form button[type="submit"]:focus-visible::before,
 .wp-block-query-pagination-next:hover::before,
 .wp-block-query-pagination-next:focus-visible::before,
 .wp-block-query-pagination-previous:hover::before,
@@ -267,6 +282,8 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 .wp-block-search .wp-block-search__button:focus-visible::after,
 .wp-block-post-comments-form button.wp-element-button:hover::after,
 .wp-block-post-comments-form button.wp-element-button:focus-visible::after,
+.wp-block-post-comments-form button[type="submit"]:hover::after,
+.wp-block-post-comments-form button[type="submit"]:focus-visible::after,
 .wp-block-query-pagination-next:hover::after,
 .wp-block-query-pagination-next:focus-visible::after,
 .wp-block-query-pagination-previous:hover::after,
@@ -286,6 +303,7 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 .wp-block-read-more:active,
 .wp-block-search .wp-block-search__button:active,
 .wp-block-post-comments-form button.wp-element-button:active,
+.wp-block-post-comments-form button[type="submit"]:active,
 .wp-block-query-pagination-next:active,
 .wp-block-query-pagination-previous:active,
 .polentede-water-btn:active,
@@ -310,6 +328,7 @@ Tags: block-theme, accessibility-ready, custom-colors, custom-logo, custom-menu,
 
 /* Fallback for <input type="submit"> buttons that cannot host pseudo-elements */
 input[type="submit"].wp-element-button {
+	box-sizing: border-box;
 	min-height: 44px;
 	border-radius: 4px;
 	background-color: var(--polentede-btn-primary-bg);
@@ -358,16 +377,23 @@ body.admin-bar .polentede-site-header {
 }
 
 .polentede-header-inner {
+	box-sizing: border-box;
 	padding-block: 0.875rem;
 }
 
+.polentede-header-inner > .wp-block-group {
+	gap: 0.75rem;
+}
+
 .polentede-brand-cluster {
+	flex: 1 1 auto;
 	min-width: 0;
 }
 
 .polentede-site-header .wp-block-site-title {
 	margin: 0;
-	font-size: 1.25rem;
+	min-width: 0;
+	font-size: clamp(1rem, 4vw, 1.25rem);
 	line-height: 1.2;
 }
 
@@ -375,6 +401,9 @@ body.admin-bar .polentede-site-header {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.625rem;
+	max-width: 100%;
+	min-width: 0;
+	overflow-wrap: break-word;
 	color: var(--polentede-ink-heading);
 	text-decoration: none;
 	font-weight: 700;
@@ -405,7 +434,8 @@ body.admin-bar .polentede-site-header {
 	color: var(--polentede-badge-fg);
 }
 
-.polentede-header-tagline {
+.polentede-header-tagline,
+body .polentede-site-header .polentede-header-tagline.is-layout-flex {
 	display: none;
 	align-items: center;
 	gap: 0.875rem;
@@ -431,7 +461,8 @@ body.admin-bar .polentede-site-header {
 }
 
 @media (min-width: 1200px) {
-	.polentede-header-tagline {
+	.polentede-header-tagline,
+	body .polentede-site-header .polentede-header-tagline.is-layout-flex {
 		display: flex;
 	}
 }
@@ -440,6 +471,32 @@ body.admin-bar .polentede-site-header {
 	display: flex;
 	align-items: center;
 	gap: 1.25rem;
+	flex-shrink: 0;
+}
+
+@media (max-width: 899px) {
+	.polentede-site-header .wp-block-navigation .wp-block-navigation__container,
+	.polentede-header-controls {
+		gap: 0.875rem;
+	}
+}
+
+@media (max-width: 599px) {
+	.polentede-header-controls {
+		gap: 0.5rem;
+	}
+
+	.polentede-site-header .wp-block-site-title a {
+		gap: 0.5rem;
+	}
+}
+
+@media (max-width: 380px) {
+	.polentede-site-header .wp-block-site-title a::before {
+		width: 1.875rem;
+		height: 1.875rem;
+		font-size: 1rem;
+	}
 }
 
 .polentede-site-header .wp-block-navigation {
@@ -486,14 +543,25 @@ body.admin-bar .polentede-site-header {
 }
 
 .wp-block-navigation__responsive-container-open {
+	flex-shrink: 0;
 	width: 44px;
 	height: 44px;
 	padding: 0;
 }
 
-.wp-block-navigation__responsive-container-close {
+.wp-block-navigation__responsive-container-close,
+.wp-block-navigation-overlay-close {
 	min-width: 44px;
 	min-height: 44px;
+	justify-content: center;
+	flex-shrink: 0;
+	border-radius: 4px;
+}
+
+.wp-block-navigation__overlay-container > .wp-block-group {
+	min-height: 100dvh;
+	width: 100%;
+	box-sizing: border-box;
 }
 
 /* Vertical & Large Header Variants */
@@ -507,6 +575,7 @@ body.admin-bar .polentede-site-header {
    ========================================================================== */
 
 .polentede-hero-strip {
+	box-sizing: border-box;
 	background-color: var(--polentede-surface-subtle);
 	border-bottom: 1px solid var(--polentede-border);
 	padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
@@ -516,6 +585,9 @@ body.admin-bar .polentede-site-header {
 	display: flex;
 	flex-direction: column;
 	gap: 0.5rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	word-wrap: break-word;
 }
 
 .polentede-eyebrow {
@@ -546,6 +618,7 @@ body.admin-bar .polentede-site-header {
    ========================================================================== */
 
 .polentede-main-shell {
+	box-sizing: border-box;
 	padding-block: clamp(2rem, 4vw, 3rem);
 }
 
@@ -601,6 +674,7 @@ body.admin-bar .polentede-site-header {
 }
 
 .polentede-card {
+	box-sizing: border-box;
 	background-color: var(--polentede-surface-card);
 	border: 1px solid var(--polentede-border);
 	border-radius: 2px;
@@ -646,6 +720,9 @@ body.admin-bar .polentede-site-header {
 	display: flex;
 	flex-direction: column;
 	gap: 0.875rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	word-wrap: break-word;
 }
 
 .polentede-card-meta {
@@ -819,6 +896,9 @@ body.admin-bar .polentede-site-header {
    ========================================================================== */
 
 .polentede-article-surface {
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
 	background-color: var(--polentede-surface-card);
 	border: 1px solid var(--polentede-border);
 	border-radius: 2px;
@@ -879,6 +959,64 @@ body.admin-bar .polentede-site-header {
 
 .polentede-article-surface .wp-block-post-content {
 	max-width: 68ch;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	word-wrap: break-word;
+}
+
+.wp-block-post-content,
+.wp-block-comment-content {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	word-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.wp-block-heading,
+.wp-block-post-title,
+.wp-block-query-title {
+	overflow-wrap: break-word;
+	hyphens: auto;
+	-webkit-hyphens: auto;
+}
+
+:where(.wp-block-post-content, .wp-block-comment-content) :where(a, code) {
+	hyphens: none;
+}
+
+.wp-block-table {
+	overflow-x: auto;
+	max-width: 100%;
+	margin-inline: 0;
+	-webkit-overflow-scrolling: touch;
+}
+
+.wp-block-table table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.wp-block-post-content > table {
+	display: block;
+	overflow-x: auto;
+	max-width: 100%;
+}
+
+.wp-block-post-content :where(pre, .wp-block-code, .wp-block-preformatted) {
+	max-width: 100%;
+	overflow-x: auto;
+	box-sizing: border-box;
+}
+
+.wp-block-embed,
+.wp-block-embed__wrapper,
+iframe {
+	max-width: 100%;
 }
 
 .polentede-article-surface .wp-block-code {
@@ -905,6 +1043,7 @@ body.admin-bar .polentede-site-header {
 }
 
 .polentede-article-tags .wp-block-post-terms a {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
@@ -949,9 +1088,13 @@ body.admin-bar .polentede-site-header {
 
 .polentede-post-nav .wp-block-post-navigation-link {
 	margin: 0;
+	min-width: 0;
 }
 
 .polentede-post-nav .wp-block-post-navigation-link a {
+	box-sizing: border-box;
+	min-width: 0;
+	overflow-wrap: break-word;
 	display: flex;
 	flex-direction: column;
 	gap: 0.25rem;
@@ -985,13 +1128,13 @@ body.admin-bar .polentede-site-header {
 
 /* Comments Card */
 .polentede-comments-card {
+	box-sizing: border-box;
+	min-width: 0;
 	margin-top: 1.5rem;
 	background-color: var(--polentede-surface-card);
 	border: 1px solid var(--polentede-border);
 	border-radius: 2px;
 	padding: clamp(1.25rem, 3vw, 2rem);
-	content-visibility: auto;
-	contain-intrinsic-size: auto 400px;
 }
 
 .polentede-comments-card .wp-block-comment-template > li {
@@ -1033,9 +1176,11 @@ body.admin-bar .polentede-site-header {
    ========================================================================== */
 
 .wp-block-search .wp-block-search__inside-wrapper {
+	box-sizing: border-box;
 	display: flex;
 	align-items: stretch;
 	width: 100%;
+	max-width: 100%;
 	border: 1px solid var(--polentede-border);
 	border-radius: 4px;
 	background-color: var(--polentede-surface-card);
@@ -1092,12 +1237,13 @@ body.admin-bar .polentede-site-header {
 }
 
 .polentede-pagination .page-numbers {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	min-width: 44px;
 	min-height: 44px;
-	padding: 0.35rem 0.75rem;
+	padding: 0.35rem 0.65rem;
 	border-radius: 4px;
 	border: 1px solid var(--polentede-border);
 	background-color: var(--polentede-surface-card);
@@ -1135,9 +1281,13 @@ body.admin-bar .polentede-site-header {
 	flex-direction: column;
 	gap: 1.5rem;
 	font-size: var(--wp--preset--font-size--medium);
+	min-width: 0;
+	overflow-wrap: anywhere;
+	word-wrap: break-word;
 }
 
 .polentede-widget-card {
+	box-sizing: border-box;
 	background-color: var(--polentede-surface-card);
 	border: 1px solid var(--polentede-border);
 	border-radius: 2px;
@@ -1255,6 +1405,7 @@ body.admin-bar .polentede-site-header {
 }
 
 .wp-block-tag-cloud .tag-cloud-link {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
@@ -1322,6 +1473,15 @@ body.admin-bar .polentede-site-header {
 	font-weight: 600;
 }
 
+.polentede-footer-credit {
+	gap: 0.35rem;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.polentede-footer-credit > p {
+	margin: 0;
+}
+
 /* ==========================================================================
    Author Archive Banner & Mobile Padding Refinements
    ========================================================================== */
@@ -1358,6 +1518,8 @@ body.admin-bar .polentede-site-header {
 	.wp-block-search .wp-block-search__button::after,
 	.wp-block-post-comments-form button.wp-element-button::before,
 	.wp-block-post-comments-form button.wp-element-button::after,
+	.wp-block-post-comments-form button[type="submit"]::before,
+	.wp-block-post-comments-form button[type="submit"]::after,
 	.wp-block-query-pagination-next::before,
 	.wp-block-query-pagination-next::after,
 	.wp-block-query-pagination-previous::before,
@@ -1376,6 +1538,8 @@ body.admin-bar .polentede-site-header {
 	.wp-block-button:not(.is-style-outline) .wp-block-button__link:focus-visible,
 	.wp-block-post-comments-form button.wp-element-button:hover,
 	.wp-block-post-comments-form button.wp-element-button:focus-visible,
+	.wp-block-post-comments-form button[type="submit"]:hover,
+	.wp-block-post-comments-form button[type="submit"]:focus-visible,
 	.wp-block-search .wp-block-search__button:hover,
 	.wp-block-search .wp-block-search__button:focus-visible,
 	.polentede-post-list > li:first-child .wp-block-read-more:hover,
@@ -1431,6 +1595,8 @@ body.admin-bar .polentede-site-header {
 	.wp-block-search .wp-block-search__button::after,
 	.wp-block-post-comments-form button.wp-element-button::before,
 	.wp-block-post-comments-form button.wp-element-button::after,
+	.wp-block-post-comments-form button[type="submit"]::before,
+	.wp-block-post-comments-form button[type="submit"]::after,
 	.wp-block-query-pagination-next::before,
 	.wp-block-query-pagination-next::after,
 	.wp-block-query-pagination-previous::before,

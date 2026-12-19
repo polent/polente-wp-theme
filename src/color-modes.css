@@ -83,6 +83,8 @@
 
 /* Toggle button. Stays hidden until the script removes the hidden attribute. */
 .polentede-theme-toggle:not([hidden]) {
+	box-sizing: border-box;
+	flex-shrink: 0;
 	min-width: 44px;
 	min-height: 44px;
 	padding: 0;
