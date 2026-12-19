@@ -3,7 +3,8 @@
  *
  * The OS setting (prefers-color-scheme) is the default. A stored choice from
  * the toggle sets data-theme="light|dark" on <html> and wins over the OS.
- * Only palette variables are swapped, so every block using presets follows.
+ * Both WordPress palette presets and semantic Polente tokens are overridden
+ * so every block and editorial surface updates uniformly.
  */
 
 :root {
@@ -12,51 +13,102 @@
 
 :root[data-theme="dark"] {
 	color-scheme: dark;
-	--wp--preset--color--base: #12131f;
-	--wp--preset--color--contrast: #e6e8ef;
-	--wp--preset--color--accent-1: #2dd4bf;
-	--wp--preset--color--accent-2: #0f2e2b;
-	--wp--preset--color--accent-3: #a5b4d0;
-	--wp--preset--color--accent-4: #a3b1c6;
-	--wp--preset--color--accent-5: #1c1e2d;
+	--wp--preset--color--base: #111415;
+	--wp--preset--color--contrast: #E1E3E4;
+	--wp--preset--color--accent-1: #FFB3AD;
+	--wp--preset--color--accent-2: #191C1D;
+	--wp--preset--color--accent-3: #C4C4DF;
+	--wp--preset--color--accent-4: #C7C5CD;
+	--wp--preset--color--accent-5: #1D2021;
+	--wp--preset--color--accent-6: #46464D;
+	--polentede-surface-high: #282A2B;
+	--polentede-border-strong: #C4C4DF;
+	--polentede-ink-heading: #C4C4DF;
+	--polentede-shadow-offset: #C4C4DF;
+	--polentede-badge-bg: #FFB3AD;
+	--polentede-badge-fg: #16182C;
+	--polentede-btn-primary-bg: #C4C4DF;
+	--polentede-btn-primary-fg: #16182C;
+	--polentede-btn-primary-border: #C4C4DF;
+	--polentede-btn-primary-wave-1: #B60319;
+	--polentede-btn-primary-wave-2: #DE2C30;
+	--polentede-btn-primary-hover-fg: #FFFFFF;
+	--polentede-btn-secondary-bg: #1D2021;
+	--polentede-btn-secondary-fg: #C4C4DF;
+	--polentede-btn-secondary-border: #C4C4DF;
+	--polentede-btn-secondary-wave-1: #C4C4DF;
+	--polentede-btn-secondary-wave-2: #9394AE;
+	--polentede-btn-secondary-hover-fg: #16182C;
+	--polentede-code-bg: #0C0F10;
+	--polentede-code-fg: #E1E3E4;
+	--polentede-mark-bg: #282A2B;
+	--polentede-mark-fg: #FFB3AD;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
 		color-scheme: dark;
-		--wp--preset--color--base: #12131f;
-		--wp--preset--color--contrast: #e6e8ef;
-		--wp--preset--color--accent-1: #2dd4bf;
-		--wp--preset--color--accent-2: #0f2e2b;
-		--wp--preset--color--accent-3: #a5b4d0;
-		--wp--preset--color--accent-4: #a3b1c6;
-		--wp--preset--color--accent-5: #1c1e2d;
+		--wp--preset--color--base: #111415;
+		--wp--preset--color--contrast: #E1E3E4;
+		--wp--preset--color--accent-1: #FFB3AD;
+		--wp--preset--color--accent-2: #191C1D;
+		--wp--preset--color--accent-3: #C4C4DF;
+		--wp--preset--color--accent-4: #C7C5CD;
+		--wp--preset--color--accent-5: #1D2021;
+		--wp--preset--color--accent-6: #46464D;
+		--polentede-surface-high: #282A2B;
+		--polentede-border-strong: #C4C4DF;
+		--polentede-ink-heading: #C4C4DF;
+		--polentede-shadow-offset: #C4C4DF;
+		--polentede-badge-bg: #FFB3AD;
+		--polentede-badge-fg: #16182C;
+		--polentede-btn-primary-bg: #C4C4DF;
+		--polentede-btn-primary-fg: #16182C;
+		--polentede-btn-primary-border: #C4C4DF;
+		--polentede-btn-primary-wave-1: #B60319;
+		--polentede-btn-primary-wave-2: #DE2C30;
+		--polentede-btn-primary-hover-fg: #FFFFFF;
+		--polentede-btn-secondary-bg: #1D2021;
+		--polentede-btn-secondary-fg: #C4C4DF;
+		--polentede-btn-secondary-border: #C4C4DF;
+		--polentede-btn-secondary-wave-1: #C4C4DF;
+		--polentede-btn-secondary-wave-2: #9394AE;
+		--polentede-btn-secondary-hover-fg: #16182C;
+		--polentede-code-bg: #0C0F10;
+		--polentede-code-fg: #E1E3E4;
+		--polentede-mark-bg: #282A2B;
+		--polentede-mark-fg: #FFB3AD;
 	}
 }
 
 /* Toggle button. Stays hidden until the script removes the hidden attribute. */
 .polentede-theme-toggle:not([hidden]) {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
 	min-width: 44px;
 	min-height: 44px;
 	padding: 0;
-	border: 1px solid var(--wp--preset--color--accent-6);
-	border-radius: 50%;
-	background: transparent;
-	color: var(--wp--preset--color--contrast);
-	cursor: pointer;
-}
-
-.polentede-theme-toggle:hover {
-	background: color-mix(in srgb, var(--wp--preset--color--contrast) 8%, transparent);
+	border: 1px solid var(--polentede-border);
+	border-radius: 4px;
+	background-color: var(--polentede-btn-secondary-bg);
+	color: var(--polentede-btn-secondary-fg);
 }
 
 .polentede-theme-toggle svg {
+	position: relative;
+	z-index: 1;
 	width: 1.25rem;
 	height: 1.25rem;
-	fill: currentColor;
+}
+
+.polentede-theme-toggle .polentede-icon-sun {
+	display: none;
+}
+
+.polentede-theme-toggle[aria-pressed="true"] .polentede-icon-moon {
+	display: none;
+}
+
+.polentede-theme-toggle[aria-pressed="true"] .polentede-icon-sun {
+	display: block;
 }
 
 @media (forced-colors: active) {

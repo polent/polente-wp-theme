@@ -1,9 +1,13 @@
-<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap"}} -->
-<div class="wp-block-group">
+<!-- wp:group {"className":"polentede-post-meta","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
+<div class="wp-block-group polentede-post-meta">
+    <!-- wp:post-terms {"term":"category","className":"polentede-cat-badge"} /-->
+
     <!-- wp:post-date /-->
-    
-    <!-- wp:post-terms {"term":"category"} /-->
-    
-    <!-- wp:post-terms {"term":"post_tag"} /-->
+
+    <!-- wp:html -->
+    <span class="polentede-meta-sep" aria-hidden="true">·</span>
+    <!-- /wp:html -->
+
+    <!-- wp:post-time-to-read {"displayAsRange":false,"displayMode":"time","fontSize":"small"} /-->
 </div>
 <!-- /wp:group -->

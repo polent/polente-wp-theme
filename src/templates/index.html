@@ -1,41 +1,78 @@
-<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:template-part {"slug":"header","tagName":"header","align":"full","className":"polentede-site-header"} /-->
 
-<!-- wp:group {"style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)">
+<!-- wp:group {"align":"full","className":"polentede-hero-strip","layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignfull polentede-hero-strip">
+    <!-- wp:group {"align":"wide","className":"polentede-hero-inner","layout":{"type":"default"}} -->
+    <div class="wp-block-group alignwide polentede-hero-inner">
+        <!-- wp:paragraph {"className":"polentede-eyebrow"} -->
+        <p class="polentede-eyebrow">Weblog</p>
+        <!-- /wp:paragraph -->
+
+        <!-- wp:heading {"level":1,"className":"polentede-hero-title","fontSize":"xx-large"} -->
+        <h1 class="wp-block-heading polentede-hero-title has-xx-large-font-size">Aktuelle Beiträge</h1>
+        <!-- /wp:heading -->
+    </div>
+    <!-- /wp:group -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"polentede-main-shell","layout":{"type":"constrained"}} -->
+<div class="wp-block-group polentede-main-shell">
     <!-- wp:columns {"align":"wide","className":"polentede-two-column"} -->
     <div class="wp-block-columns alignwide polentede-two-column">
-        <!-- wp:column {"width":"68%"} -->
-        <div class="wp-block-column" style="flex-basis:68%">
-            <!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"anchor":"content"} -->
+        <!-- wp:column {"width":"66.66%"} -->
+        <div class="wp-block-column" style="flex-basis:66.66%">
+            <!-- wp:group {"tagName":"main","layout":{"type":"default"},"anchor":"content"} -->
             <main class="wp-block-group" id="content">
                 <!-- wp:query {"queryId":1,"query":{"perPage":10,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":true},"tagName":"div"} -->
                 <div class="wp-block-query">
-                    <!-- wp:post-template -->
+                    <!-- wp:post-template {"className":"polentede-post-list"} -->
+                    <!-- wp:group {"tagName":"article","className":"polentede-card","layout":{"type":"default"}} -->
+                    <article class="wp-block-group polentede-card">
+                        <!-- wp:post-featured-image {"isLink":true} /-->
 
-                    <!-- wp:group {"style":{"spacing":{"blockGap":"var:preset|spacing|20","padding":{"bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} -->
-                    <div class="wp-block-group" style="padding-bottom:var(--wp--preset--spacing--50)">
-                        <!-- wp:post-title {"isLink":true} /-->
-                        <!-- wp:post-excerpt {"moreText":"Weiterlesen →","excerptLength":35} /-->
-                        <!-- wp:post-date /-->
+                        <!-- wp:group {"className":"polentede-card-body","layout":{"type":"default"}} -->
+                        <div class="wp-block-group polentede-card-body">
+                            <!-- wp:group {"className":"polentede-card-meta","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
+                            <div class="wp-block-group polentede-card-meta">
+                                <!-- wp:post-terms {"term":"category"} /-->
+                                <!-- wp:html -->
+                                <span class="polentede-meta-sep" aria-hidden="true">·</span>
+                                <!-- /wp:html -->
+                                <!-- wp:post-date /-->
+                            </div>
+                            <!-- /wp:group -->
 
-                        <!-- wp:separator {"style":{"spacing":{"margin":{"top":"var:preset|spacing|40"}}}} -->
-                        <hr class="wp-block-separator has-alpha-channel-opacity" style="margin-top:var(--wp--preset--spacing--40)"/>
-                        <!-- /wp:separator -->
-                    </div>
+                            <!-- wp:post-title {"isLink":true,"level":2,"fontSize":"x-large"} /-->
+
+                            <!-- wp:post-excerpt {"excerptLength":35,"fontSize":"medium"} /-->
+
+                            <!-- wp:group {"className":"polentede-card-footer","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+                            <div class="wp-block-group polentede-card-footer">
+                                <!-- wp:post-time-to-read {"displayAsRange":false,"displayMode":"time","fontSize":"small"} /-->
+                                <!-- wp:read-more {"content":"Weiterlesen →"} /-->
+                            </div>
+                            <!-- /wp:group -->
+                        </div>
+                        <!-- /wp:group -->
+                    </article>
                     <!-- /wp:group -->
-
                     <!-- /wp:post-template -->
 
-                    <!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"space-between"}} -->
-                    <!-- wp:query-pagination-previous /-->
+                    <!-- wp:query-pagination {"className":"polentede-pagination","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap"}} -->
+                    <!-- wp:query-pagination-previous {"label":"← Vorherige Seite"} /-->
                     <!-- wp:query-pagination-numbers /-->
-                    <!-- wp:query-pagination-next /-->
+                    <!-- wp:query-pagination-next {"label":"Nächste Seite →"} /-->
                     <!-- /wp:query-pagination -->
 
                     <!-- wp:query-no-results -->
-                    <!-- wp:paragraph {"align":"center"} -->
-                    <p class="has-text-align-center">Keine Beiträge gefunden.</p>
-                    <!-- /wp:paragraph -->
+                    <!-- wp:group {"className":"polentede-article-surface","layout":{"type":"default"}} -->
+                    <div class="wp-block-group polentede-article-surface">
+                        <!-- wp:paragraph -->
+                        <p>Keine Beiträge gefunden.</p>
+                        <!-- /wp:paragraph -->
+                    </div>
+                    <!-- /wp:group -->
                     <!-- /wp:query-no-results -->
                 </div>
                 <!-- /wp:query -->
@@ -44,8 +81,8 @@
         </div>
         <!-- /wp:column -->
 
-        <!-- wp:column {"width":"32%"} -->
-        <div class="wp-block-column" style="flex-basis:32%">
+        <!-- wp:column {"width":"33.33%"} -->
+        <div class="wp-block-column" style="flex-basis:33.33%">
             <!-- wp:template-part {"slug":"sidebar"} /-->
         </div>
         <!-- /wp:column -->
@@ -54,4 +91,4 @@
 </div>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
+<!-- wp:template-part {"slug":"footer","tagName":"footer","align":"full","className":"polentede-site-footer"} /-->

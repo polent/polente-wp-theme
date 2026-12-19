@@ -73,6 +73,24 @@ add_action( 'wp_enqueue_scripts', 'polentede_enqueue_styles' );
 // external font stylesheet or third-party connection.
 
 /**
+ * Preload critical self-hosted WOFF2 fonts (body normal + heading bold) to
+ * minimize layout shift and speed up Largest Contentful Paint.
+ */
+function polentede_preload_fonts() {
+	$fonts = array(
+		'/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
+		'/assets/fonts/schibsted-grotesk-latin-700-normal.woff2',
+	);
+	foreach ( $fonts as $font_path ) {
+		printf(
+			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+			esc_url( get_template_directory_uri() . $font_path )
+		);
+	}
+}
+add_action( 'wp_head', 'polentede_preload_fonts', 1 );
+
+/**
  * Light/dark mode switch.
  *
  * Printed inline at the top of <head> so a stored choice is applied before
@@ -149,19 +167,15 @@ function polentede_editor_assets() {
 add_action( 'after_setup_theme', 'polentede_editor_assets' );
 
 /**
- * Output a meta description suitable for SEO.
- *
- * Singular: post excerpt or trimmed content.
- * Front/blog: site description (tagline).
- * Archives: term/author description if present, otherwise a generated label.
+ * Build a clean plain-text meta description for the current view.
  */
-function polentede_meta_description() {
+function polentede_get_meta_description() {
 	$description = '';
 
 	if ( is_singular() ) {
 		$post = get_queried_object();
 		if ( $post instanceof WP_Post ) {
-			$excerpt = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
+			$excerpt     = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
 			$description = wp_trim_words( $excerpt, 30, '…' );
 		}
 	} elseif ( is_category() || is_tag() || is_tax() ) {
@@ -192,7 +206,18 @@ function polentede_meta_description() {
 		$description = get_bloginfo( 'description', 'display' );
 	}
 
-	$description = trim( (string) ( preg_replace( '/\s+/u', ' ', $description ) ?? '' ) );
+	return trim( (string) ( preg_replace( '/\s+/u', ' ', (string) $description ) ?? '' ) );
+}
+
+/**
+ * Output a meta description suitable for SEO.
+ *
+ * Singular: post excerpt or trimmed content.
+ * Front/blog: site description (tagline).
+ * Archives: term/author description if present, otherwise a generated label.
+ */
+function polentede_meta_description() {
+	$description = polentede_get_meta_description();
 
 	if ( '' !== $description ) {
 		printf(
@@ -214,30 +239,31 @@ function polentede_social_meta() {
 	// Build the URL from the parsed request path, not the raw REQUEST_URI, so
 	// arbitrary query strings are not reflected into og:url.
 	global $wp;
-	$url       = is_singular() ? get_permalink() : home_url( user_trailingslashit( $wp?->request ?? '' ) );
+	$url         = is_singular() ? get_permalink() : home_url( user_trailingslashit( $wp?->request ?? '' ) );
+	$description = polentede_get_meta_description();
 
-	$description = '';
-	if ( is_singular() ) {
-		$post = get_queried_object();
-		if ( $post instanceof WP_Post ) {
-			$source      = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
-			$description = wp_trim_words( $source, 30, '…' );
-		}
-	}
-	if ( '' === $description ) {
-		$description = get_bloginfo( 'description', 'display' );
-	}
+	$image        = '';
+	$image_width  = 0;
+	$image_height = 0;
+	$image_alt    = '';
+	$image_id     = 0;
 
-	$image = '';
 	if ( is_singular() && has_post_thumbnail() ) {
-		$image = get_the_post_thumbnail_url( null, 'large' );
+		$image_id = (int) get_post_thumbnail_id();
 	} elseif ( has_custom_logo() ) {
-		$logo_id = get_theme_mod( 'custom_logo' );
-		if ( $logo_id ) {
-			$src = wp_get_attachment_image_src( $logo_id, 'full' );
-			if ( $src ) {
-				$image = $src[0];
-			}
+		$image_id = (int) get_theme_mod( 'custom_logo' );
+	}
+
+	if ( $image_id > 0 ) {
+		$src = wp_get_attachment_image_src( $image_id, is_singular() ? 'large' : 'full' );
+		if ( $src ) {
+			$image        = (string) $src[0];
+			$image_width  = (int) $src[1];
+			$image_height = (int) $src[2];
+		}
+		$image_alt = trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) );
+		if ( '' === $image_alt ) {
+			$image_alt = is_singular() ? get_the_title() : $site_name;
 		}
 	}
 
@@ -252,6 +278,13 @@ function polentede_social_meta() {
 	}
 	if ( '' !== $image ) {
 		echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+		if ( $image_width > 0 && $image_height > 0 ) {
+			echo '<meta property="og:image:width" content="' . esc_attr( (string) $image_width ) . '">' . "\n";
+			echo '<meta property="og:image:height" content="' . esc_attr( (string) $image_height ) . '">' . "\n";
+		}
+		if ( '' !== $image_alt ) {
+			echo '<meta property="og:image:alt" content="' . esc_attr( $image_alt ) . '">' . "\n";
+		}
 	}
 
 	echo '<meta name="twitter:card" content="' . ( '' !== $image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
@@ -268,23 +301,35 @@ function polentede_social_meta() {
 		$modified  = get_the_modified_date( DATE_W3C );
 		echo '<meta property="article:published_time" content="' . esc_attr( $published ) . '">' . "\n";
 		echo '<meta property="article:modified_time" content="' . esc_attr( $modified ) . '">' . "\n";
+
+		$categories = get_the_category();
+		if ( ! empty( $categories ) && isset( $categories[0]->name ) ) {
+			echo '<meta property="article:section" content="' . esc_attr( $categories[0]->name ) . '">' . "\n";
+		}
+		$tags = get_the_tags();
+		if ( is_array( $tags ) ) {
+			foreach ( array_slice( $tags, 0, 6 ) as $tag ) {
+				echo '<meta property="article:tag" content="' . esc_attr( $tag->name ) . '">' . "\n";
+			}
+		}
 	}
 }
 add_action( 'wp_head', 'polentede_social_meta', 2 );
 
 /**
- * Emit JSON-LD structured data for the site and current post.
+ * Emit JSON-LD structured data for the site, current post, archives, and breadcrumbs.
  */
 function polentede_structured_data() {
-	$graph = array();
+	$graph    = array();
+	$language = str_replace( '_', '-', get_locale() );
 
 	$graph[] = array(
-		'@type' => 'WebSite',
-		'@id'   => home_url( '/#website' ),
-		'url'   => home_url( '/' ),
-		'name'  => get_bloginfo( 'name' ),
-		'description' => get_bloginfo( 'description', 'display' ),
-		'inLanguage'  => str_replace( '_', '-', get_locale() ),
+		'@type'           => 'WebSite',
+		'@id'             => home_url( '/#website' ),
+		'url'             => home_url( '/' ),
+		'name'            => get_bloginfo( 'name' ),
+		'description'     => get_bloginfo( 'description', 'display' ),
+		'inLanguage'      => $language,
 		'potentialAction' => array(
 			'@type'       => 'SearchAction',
 			'target'      => array(
@@ -297,18 +342,28 @@ function polentede_structured_data() {
 
 	$post = is_singular( 'post' ) ? get_queried_object() : null;
 	if ( $post instanceof WP_Post ) {
-		$author = get_userdata( (int) $post->post_author );
+		$author       = get_userdata( (int) $post->post_author );
+		$plain_body   = wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
+		$word_count   = str_word_count( $plain_body );
+		$read_minutes = max( 1, (int) ceil( $word_count / 200 ) );
 
 		$article = array(
-			'@type'         => 'BlogPosting',
-			'@id'           => get_permalink( $post ) . '#article',
+			'@type'            => 'BlogPosting',
+			'@id'              => get_permalink( $post ) . '#article',
 			'mainEntityOfPage' => get_permalink( $post ),
-			'headline'      => get_the_title( $post ),
-			'datePublished' => get_the_date( DATE_W3C, $post ),
-			'dateModified'  => get_the_modified_date( DATE_W3C, $post ),
-			'inLanguage'    => str_replace( '_', '-', get_locale() ),
-			'url'           => get_permalink( $post ),
-			'isPartOf'      => array( '@id' => home_url( '/#website' ) ),
+			'headline'         => get_the_title( $post ),
+			'datePublished'    => get_the_date( DATE_W3C, $post ),
+			'dateModified'     => get_the_modified_date( DATE_W3C, $post ),
+			'inLanguage'       => $language,
+			'url'              => get_permalink( $post ),
+			'wordCount'        => $word_count,
+			'timeRequired'     => sprintf( 'PT%dM', $read_minutes ),
+			'isPartOf'         => array( '@id' => home_url( '/#website' ) ),
+			'publisher'        => array(
+				'@type' => 'Person',
+				'name'  => $author ? $author->display_name : get_bloginfo( 'name' ),
+				'url'   => home_url( '/' ),
+			),
 		);
 
 		if ( $author ) {
@@ -317,6 +372,16 @@ function polentede_structured_data() {
 				'name'  => $author->display_name,
 				'url'   => get_author_posts_url( $author->ID ),
 			);
+		}
+
+		$categories = get_the_category( $post->ID );
+		if ( ! empty( $categories ) && isset( $categories[0]->name ) ) {
+			$article['articleSection'] = $categories[0]->name;
+		}
+
+		$tags = get_the_tags( $post->ID );
+		if ( is_array( $tags ) && ! empty( $tags ) ) {
+			$article['keywords'] = array_values( array_map( static fn( $t ) => $t->name, $tags ) );
 		}
 
 		if ( has_post_thumbnail( $post ) ) {
@@ -331,10 +396,115 @@ function polentede_structured_data() {
 			}
 		}
 
-		$excerpt = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
+		$excerpt                = has_excerpt( $post ) ? get_the_excerpt( $post ) : $plain_body;
 		$article['description'] = wp_html_excerpt( wp_trim_words( $excerpt, 30, '…' ), 200, '…' );
 
 		$graph[] = $article;
+	}
+
+	if ( is_search() ) {
+		$graph[] = array(
+			'@type'      => 'SearchResultsPage',
+			'name'       => wp_get_document_title(),
+			'inLanguage' => $language,
+			'isPartOf'   => array( '@id' => home_url( '/#website' ) ),
+		);
+	} elseif ( is_author() ) {
+		$author = get_queried_object();
+		if ( $author instanceof WP_User ) {
+			$graph[] = array(
+				'@type'      => 'ProfilePage',
+				'name'       => $author->display_name,
+				'url'        => get_author_posts_url( $author->ID ),
+				'inLanguage' => $language,
+				'isPartOf'   => array( '@id' => home_url( '/#website' ) ),
+				'mainEntity' => array(
+					'@type' => 'Person',
+					'name'  => $author->display_name,
+					'url'   => get_author_posts_url( $author->ID ),
+				),
+			);
+		}
+	} elseif ( is_category() || is_tag() || is_tax() ) {
+		$term     = get_queried_object();
+		$term_url = $term ? get_term_link( $term ) : '';
+		if ( $term_url && ! is_wp_error( $term_url ) ) {
+			$graph[] = array(
+				'@type'      => 'CollectionPage',
+				'name'       => single_term_title( '', false ),
+				'url'        => $term_url,
+				'inLanguage' => $language,
+				'isPartOf'   => array( '@id' => home_url( '/#website' ) ),
+			);
+		}
+	}
+
+	$breadcrumbs = array();
+	if ( ( is_singular( array( 'post', 'page' ) ) && ! is_front_page() ) || is_category() || is_tag() || is_tax() ) {
+		$breadcrumbs[] = array(
+			'@type'    => 'ListItem',
+			'position' => 1,
+			'name'     => __( 'Startseite', 'polentede' ),
+			'item'     => home_url( '/' ),
+		);
+
+		if ( is_singular( 'post' ) && $post instanceof WP_Post ) {
+			$categories = get_the_category( $post->ID );
+			if ( ! empty( $categories ) ) {
+				$cat_link = get_category_link( $categories[0]->term_id );
+				if ( $cat_link && ! is_wp_error( $cat_link ) ) {
+					$breadcrumbs[] = array(
+						'@type'    => 'ListItem',
+						'position' => count( $breadcrumbs ) + 1,
+						'name'     => $categories[0]->name,
+						'item'     => $cat_link,
+					);
+				}
+			}
+			$breadcrumbs[] = array(
+				'@type'    => 'ListItem',
+				'position' => count( $breadcrumbs ) + 1,
+				'name'     => get_the_title( $post ),
+				'item'     => get_permalink( $post ),
+			);
+		} elseif ( is_singular( 'page' ) ) {
+			$page_obj = get_queried_object();
+			if ( $page_obj instanceof WP_Post ) {
+				$ancestors = array_reverse( get_post_ancestors( $page_obj->ID ) );
+				foreach ( $ancestors as $ancestor_id ) {
+					$breadcrumbs[] = array(
+						'@type'    => 'ListItem',
+						'position' => count( $breadcrumbs ) + 1,
+						'name'     => get_the_title( $ancestor_id ),
+						'item'     => get_permalink( $ancestor_id ),
+					);
+				}
+				$breadcrumbs[] = array(
+					'@type'    => 'ListItem',
+					'position' => count( $breadcrumbs ) + 1,
+					'name'     => get_the_title( $page_obj ),
+					'item'     => get_permalink( $page_obj ),
+				);
+			}
+		} elseif ( is_category() || is_tag() || is_tax() ) {
+			$term     = get_queried_object();
+			$term_url = $term ? get_term_link( $term ) : '';
+			if ( $term_url && ! is_wp_error( $term_url ) ) {
+				$breadcrumbs[] = array(
+					'@type'    => 'ListItem',
+					'position' => count( $breadcrumbs ) + 1,
+					'name'     => single_term_title( '', false ),
+					'item'     => $term_url,
+				);
+			}
+		}
+	}
+
+	if ( count( $breadcrumbs ) > 1 ) {
+		$graph[] = array(
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => $breadcrumbs,
+		);
 	}
 
 	$payload = array(
@@ -349,7 +519,20 @@ function polentede_structured_data() {
 add_action( 'wp_head', 'polentede_structured_data', 5 );
 
 /**
- * Emit a canonical URL for non-singular contexts where core does not.
+ * Keep search result pages out of search engine indexes while allowing link following.
+ */
+function polentede_robots( $robots ) {
+	if ( is_search() ) {
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+	}
+	return $robots;
+}
+add_filter( 'wp_robots', 'polentede_robots' );
+
+/**
+ * Emit a canonical URL for non-singular contexts where core does not,
+ * preserving paginated archive URLs.
  */
 function polentede_extra_canonical() {
 	if ( is_singular() ) {
@@ -357,19 +540,23 @@ function polentede_extra_canonical() {
 	}
 
 	$url = '';
-	if ( is_front_page() || is_home() ) {
-		$url = home_url( '/' );
-	} elseif ( is_category() || is_tag() || is_tax() ) {
-		$url = get_term_link( get_queried_object() );
-	} elseif ( is_author() ) {
-		$url = get_author_posts_url( get_queried_object_id() );
-	} elseif ( is_post_type_archive() ) {
-		$post_type = get_query_var( 'post_type' );
-		if ( is_array( $post_type ) ) {
-			$post_type = reset( $post_type );
-		}
-		if ( is_string( $post_type ) && '' !== $post_type ) {
-			$url = get_post_type_archive_link( $post_type );
+	if ( is_front_page() || is_home() || is_category() || is_tag() || is_tax() || is_author() || is_post_type_archive() ) {
+		if ( is_paged() ) {
+			$url = get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ) );
+		} elseif ( is_front_page() || is_home() ) {
+			$url = home_url( '/' );
+		} elseif ( is_category() || is_tag() || is_tax() ) {
+			$url = get_term_link( get_queried_object() );
+		} elseif ( is_author() ) {
+			$url = get_author_posts_url( get_queried_object_id() );
+		} elseif ( is_post_type_archive() ) {
+			$post_type = get_query_var( 'post_type' );
+			if ( is_array( $post_type ) ) {
+				$post_type = reset( $post_type );
+			}
+			if ( is_string( $post_type ) && '' !== $post_type ) {
+				$url = get_post_type_archive_link( $post_type );
+			}
 		}
 	}
 
@@ -532,6 +719,60 @@ function polentede_breadcrumbs_items( $items ) {
 	return $items;
 }
 add_filter( 'block_core_breadcrumbs_items', 'polentede_breadcrumbs_items' );
+
+/**
+ * Render the comment form submit button as a <button> so CSS ::before/::after
+ * water-fill wave effects can animate cleanly inside it.
+ */
+function polentede_comment_submit_button( $submit_button, $args ) {
+	return sprintf(
+		'<button name="%1$s" type="submit" id="%2$s" class="%3$s">%4$s</button>',
+		esc_attr( (string) ( $args['name_submit'] ?? 'submit' ) ),
+		esc_attr( (string) ( $args['id_submit'] ?? 'submit' ) ),
+		esc_attr( (string) ( $args['class_submit'] ?? 'submit wp-element-button' ) ),
+		esc_html( (string) ( $args['label_submit'] ?? __( 'Kommentar senden', 'polentede' ) ) )
+	);
+}
+add_filter( 'comment_form_submit_button', 'polentede_comment_submit_button', 10, 2 );
+
+/**
+ * Highlight search terms safely in post excerpts on search result pages without
+ * touching HTML tags or attributes.
+ */
+function polentede_highlight_search_excerpt( $block_content ) {
+	if ( ! is_search() || '' === (string) $block_content ) {
+		return $block_content;
+	}
+	$raw_query = trim( (string) get_search_query( false ) );
+	if ( '' === $raw_query ) {
+		return $block_content;
+	}
+	$raw_terms = preg_split( '/\s+/u', $raw_query, -1, PREG_SPLIT_NO_EMPTY );
+	$terms     = array_values(
+		array_filter(
+			is_array( $raw_terms ) ? $raw_terms : array(),
+			static fn( $t ) => mb_strlen( $t ) >= 2
+		)
+	);
+	if ( empty( $terms ) ) {
+		return $block_content;
+	}
+	$pattern = '/(' . implode( '|', array_map( static fn( $t ) => preg_quote( $t, '/' ), $terms ) ) . ')/iu';
+	$parts   = preg_split( '/(<[^>]+>)/', (string) $block_content, -1, PREG_SPLIT_DELIM_CAPTURE );
+	if ( ! is_array( $parts ) ) {
+		return $block_content;
+	}
+	foreach ( $parts as $index => $segment ) {
+		if ( 0 === $index % 2 && '' !== $segment ) {
+			$updated = preg_replace( $pattern, '<mark class="polentede-search-highlight">$0</mark>', $segment );
+			if ( is_string( $updated ) ) {
+				$parts[ $index ] = $updated;
+			}
+		}
+	}
+	return implode( '', $parts );
+}
+add_filter( 'render_block_core/post-excerpt', 'polentede_highlight_search_excerpt' );
 
 /**
  * Re-enable the legacy Link Manager (hidden by core since WP 3.5) so the

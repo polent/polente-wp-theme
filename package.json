@@ -1,7 +1,7 @@
 {
   "name": "polente-de",
-  "version": "1.7.2",
-  "description": "A plain, fast, and accessible block theme for polente.de.",
+  "version": "2.0.0",
+  "description": "A modernist editorial, fast, and accessible block theme for polente.de.",
   "main": "index.js",
   "scripts": {
     "build": "npm run clean && npm run build:css && npm run zip",

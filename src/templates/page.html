@@ -1,10 +1,23 @@
-<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:template-part {"slug":"header","tagName":"header","align":"full","className":"polentede-site-header"} /-->
 
-<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"anchor":"content"} -->
-<main class="wp-block-group" id="content">
-    <!-- wp:post-title /-->
-    <!-- wp:post-content /-->
+<!-- wp:group {"tagName":"main","className":"polentede-main-shell","layout":{"type":"constrained","contentSize":"760px"},"anchor":"content"} -->
+<main class="wp-block-group polentede-main-shell" id="content">
+    <!-- wp:group {"className":"polentede-article-surface","layout":{"type":"default"}} -->
+    <div class="wp-block-group polentede-article-surface">
+        <!-- wp:breadcrumbs /-->
+
+        <!-- wp:group {"tagName":"header","className":"polentede-article-header","layout":{"type":"default"}} -->
+        <header class="wp-block-group polentede-article-header">
+            <!-- wp:post-title {"level":1,"fontSize":"xx-large"} /-->
+        </header>
+        <!-- /wp:group -->
+
+        <!-- wp:post-featured-image /-->
+
+        <!-- wp:post-content {"layout":{"type":"constrained"}} /-->
+    </div>
+    <!-- /wp:group -->
 </main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
+<!-- wp:template-part {"slug":"footer","tagName":"footer","align":"full","className":"polentede-site-footer"} /-->
